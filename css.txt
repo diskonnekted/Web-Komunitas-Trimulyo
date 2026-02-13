@@ -1,0 +1,62 @@
+--olive-leaf: #606c38ff;
+--black-forest: #283618ff;
+--cornsilk: #fefae0ff;
+--sunlit-clay: #dda15eff;
+--copperwood: #bc6c25ff;
+
+--molten-lava: #780000ff;
+--brick-red: #c1121fff;
+--papaya-whip: #fdf0d5ff;
+--deep-space-blue: #003049ff;
+--steel-blue: #669bbcff;
+
+--thistle: #cdb4dbff;
+--pastel-petal: #ffc8ddff;
+--baby-pink: #ffafccff;
+--icy-blue: #bde0feff;
+--sky-blue: #a2d2ffff;
+
+--tea-green: #ccd5aeff;
+--beige: #e9edc9ff;
+--cornsilk: #fefae0ff;
+--papaya-whip: #faedcdff;
+--light-bronze: #d4a373ff;
+
+--sky-blue-light: #8ecae6ff;
+--blue-green: #219ebcff;
+--deep-space-blue: #023047ff;
+--amber-flame: #ffb703ff;
+--princeton-orange: #fb8500ff;
+
+--eggshell: #f4f1deff;
+--burnt-peach: #e07a5fff;
+--twilight-indigo: #3d405bff;
+--muted-teal: #81b29aff;
+--apricot-cream: #f2cc8fff;
+
+--strawberry-red: #f94144ff;
+--atomic-tangerine: #f3722cff;
+--carrot-orange: #f8961eff;
+--coral-glow: #f9844aff;
+--tuscan-sun: #f9c74fff;
+--willow-green: #90be6dff;
+--seagrass: #43aa8bff;
+--dark-cyan: #4d908eff;
+--blue-slate: #577590ff;--black: #000000ff;
+--prussian-blue: #14213dff;
+--orange: #fca311ff;
+--alabaster-grey: #e5e5e5ff;
+--white: #ffffffff;
+--cerulean: #277da1ff;
+
+--deep-space-blue: #003049ff;
+--flag-red: #d62828ff;
+--vivid-tangerine: #f77f00ff;
+--sunflower-gold: #fcbf49ff;
+--vanilla-custard: #eae2b7ff;
+
+--honey-bronze: #f6bd60ff;
+--linen: #f7ede2ff;
+--cotton-rose: #f5cac3ff;
+--muted-teal: #84a59dff;
+--light-coral: #f28482ff;
