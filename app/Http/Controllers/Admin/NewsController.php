@@ -13,7 +13,7 @@ class NewsController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
         // Only Super Admin should manage news? 
         // Or if we allow community admins, we need community_id in news table.
@@ -22,8 +22,28 @@ class NewsController extends Controller
             abort(403, 'Unauthorized action.');
         }
 
-        $news = News::latest()->paginate(10);
-        return view('admin.news.index', compact('news'));
+        $query = News::latest();
+
+        // Filter by Category
+        if ($request->filled('category')) {
+            $query->where('category', $request->category);
+        }
+
+        // Search by Title or Content
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function($q) use ($search) {
+                $q->where('title', 'like', "%{$search}%")
+                  ->orWhere('content', 'like', "%{$search}%");
+            });
+        }
+
+        $news = $query->paginate(10)->withQueryString();
+        
+        // Get categories for filter
+        $categories = News::distinct()->pluck('category');
+
+        return view('admin.news.index', compact('news', 'categories'));
     }
 
     /**

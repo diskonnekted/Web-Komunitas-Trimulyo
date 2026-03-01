@@ -39,8 +39,25 @@
             <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
         </div>
 
+        <!-- Community (optional) -->
+        <div class="mt-4">
+            <x-input-label for="community_id" :value="__('Pilih Komunitas (opsional)')" />
+            <select id="community_id" name="community_id"
+                class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-verdigris-500 focus:ring-verdigris-500">
+                <option value="">— Tidak memilih —</option>
+                @isset($communities)
+                    @foreach($communities as $community)
+                        <option value="{{ $community->id }}" @selected(old('community_id') == $community->id)>
+                            {{ $community->name }}
+                        </option>
+                    @endforeach
+                @endisset
+            </select>
+            <x-input-error :messages="$errors->get('community_id')" class="mt-2" />
+        </div>
+
         <div class="flex items-center justify-end mt-4">
-            <a class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" href="{{ route('login') }}">
+            <a class="underline text-sm text-verdigris-600 hover:text-verdigris-800 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-verdigris-500" href="{{ route('login') }}">
                 {{ __('Already registered?') }}
             </a>
 

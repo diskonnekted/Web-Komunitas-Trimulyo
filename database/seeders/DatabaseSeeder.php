@@ -17,6 +17,17 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        // Seed App Settings first
+        $this->call(AppSettingsSeeder::class);
+        $this->call(GallerySeeder::class);
+        $this->call(CommunityMembersSeeder::class);
+        $this->call(CreateEdgeGuardActivitySeeder::class);
+        $this->call(CreateGardaDigitalActivitySeeder::class);
+        $this->call(DigitalPranataMangsaActivitySeeder::class);
+        $this->call(TrimulyoAgritechActivitySeeder::class);
+        $this->call(EdgeGuardLandslideCourseSeeder::class);
+        $this->call(SmartWaterCourseSeeder::class);
+
         $communities = [
             [
                 'name' => 'Gapoktan Trimulyo',
@@ -287,56 +298,63 @@ class DatabaseSeeder extends Seeder
         ];
 
         foreach ($communities as $community) {
-            Community::create($community);
+            Community::updateOrCreate(
+                ['name' => $community['name']],
+                $community
+            );
         }
 
         $batikCommunity = Community::where('name', 'like', '%Batik%')->first();
-        Activity::create([
-            'title' => 'Pelatihan Batik Tulis Dasar',
-            'description' => 'Belajar membatik dari nol bersama instruktur berpengalaman.',
-            'date' => now()->addDays(7),
-            'location' => 'Balai Desa Trimulyo',
-            'category' => 'SENI',
-            'community_id' => $batikCommunity?->id,
-            'organizer' => $batikCommunity?->name ?? 'Pengrajin Batik',
-            'image' => 'https://images.unsplash.com/photo-1523380744952-b7e00e6e2ffa?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80'
-        ]);
+        Activity::updateOrCreate(
+            ['title' => 'Pelatihan Batik Tulis Dasar', 'community_id' => $batikCommunity?->id],
+            [
+                'description' => 'Belajar membatik dari nol bersama instruktur berpengalaman.',
+                'date' => now()->addDays(7),
+                'location' => 'Balai Desa Trimulyo',
+                'category' => 'SENI',
+                'organizer' => $batikCommunity?->name ?? 'Pengrajin Batik',
+                'image' => 'https://images.unsplash.com/photo-1523380744952-b7e00e6e2ffa?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80'
+            ]
+        );
 
         $taniCommunity = Community::where('name', 'like', '%Tani%')->first();
-        Activity::create([
-            'title' => 'Panen Raya Padi Organik',
-            'description' => 'Syukuran dan panen bersama hasil pertanian organik warga.',
-            'date' => now()->subDays(2),
-            'location' => 'Sawah Blok A',
-            'category' => 'PERTANIAN',
-            'community_id' => $taniCommunity?->id,
-            'organizer' => $taniCommunity?->name ?? 'Gapoktan',
-            'image' => 'https://images.unsplash.com/photo-1625246333195-78d9c38ad449?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80'
-        ]);
+        Activity::updateOrCreate(
+            ['title' => 'Panen Raya Padi Organik', 'community_id' => $taniCommunity?->id],
+            [
+                'description' => 'Syukuran dan panen bersama hasil pertanian organik warga.',
+                'date' => now()->subDays(2),
+                'location' => 'Sawah Blok A',
+                'category' => 'PERTANIAN',
+                'organizer' => $taniCommunity?->name ?? 'Gapoktan',
+                'image' => 'https://images.unsplash.com/photo-1625246333195-78d9c38ad449?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80'
+            ]
+        );
 
         $sampahCommunity = Community::where('name', 'like', '%Sampah%')->first();
-        Activity::create([
-            'title' => 'Workshop Daur Ulang Plastik',
-            'description' => 'Mengubah sampah plastik menjadi kerajinan tangan bernilai ekonomi.',
-            'date' => now()->addDays(14),
-            'location' => 'Bank Sampah Pusat',
-            'category' => 'LINGKUNGAN',
-            'community_id' => $sampahCommunity?->id,
-            'organizer' => $sampahCommunity?->name ?? 'Bank Sampah',
-            'image' => 'https://images.unsplash.com/photo-1532996122724-e3c354a0b15b?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80'
-        ]);
+        Activity::updateOrCreate(
+            ['title' => 'Workshop Daur Ulang Plastik', 'community_id' => $sampahCommunity?->id],
+            [
+                'description' => 'Mengubah sampah plastik menjadi kerajinan tangan bernilai ekonomi.',
+                'date' => now()->addDays(14),
+                'location' => 'Bank Sampah Pusat',
+                'category' => 'LINGKUNGAN',
+                'organizer' => $sampahCommunity?->name ?? 'Bank Sampah',
+                'image' => 'https://images.unsplash.com/photo-1532996122724-e3c354a0b15b?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80'
+            ]
+        );
 
         $senamCommunity = Community::where('name', 'like', '%Senam%')->first();
-        Activity::create([
-            'title' => 'Senam Massal Minggu Pagi',
-            'description' => 'Olahraga bersama untuk kesehatan warga, gratis dan terbuka untuk umum.',
-            'date' => now()->addDays(3),
-            'location' => 'Lapangan Desa',
-            'category' => 'OLAHRAGA',
-            'community_id' => $senamCommunity?->id,
-            'organizer' => $senamCommunity?->name ?? 'Klub Senam',
-            'image' => 'https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80'
-        ]);
+        Activity::updateOrCreate(
+            ['title' => 'Senam Massal Minggu Pagi', 'community_id' => $senamCommunity?->id],
+            [
+                'description' => 'Olahraga bersama untuk kesehatan warga, gratis dan terbuka untuk umum.',
+                'date' => now()->addDays(3),
+                'location' => 'Lapangan Desa',
+                'category' => 'OLAHRAGA',
+                'organizer' => $senamCommunity?->name ?? 'Klub Senam',
+                'image' => 'https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80'
+            ]
+        );
 
         $pemudaCommunity = Community::where('name', 'like', '%Karang Taruna%')->first();
         Activity::create([
@@ -395,6 +413,7 @@ class DatabaseSeeder extends Seeder
             'views' => 1250,
             'image' => 'https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
             'published_at' => now()->subDays(2),
+            'community_id' => $gamelanCommunity?->id,
         ]);
 
         News::create([
@@ -406,6 +425,7 @@ class DatabaseSeeder extends Seeder
             'views' => 850,
             'image' => 'https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
             'published_at' => now()->subDays(1),
+            'community_id' => $umkmCommunity?->id,
         ]);
 
         News::create([
@@ -417,6 +437,7 @@ class DatabaseSeeder extends Seeder
             'views' => 600,
             'image' => 'https://images.unsplash.com/photo-1585314062340-f1a5a7c9328d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
             'published_at' => now()->subDays(5),
+            'community_id' => $sampahCommunity?->id,
         ]);
 
         News::create([
@@ -428,6 +449,7 @@ class DatabaseSeeder extends Seeder
             'views' => 450,
             'image' => 'https://images.unsplash.com/photo-1519389950473-47ba0277781c?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
             'published_at' => now()->subDays(3),
+            'community_id' => $digitalCommunity?->id,
         ]);
 
         News::create([
@@ -439,6 +461,7 @@ class DatabaseSeeder extends Seeder
             'views' => 300,
             'image' => 'https://images.unsplash.com/photo-1576091160550-217358c7db81?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
             'published_at' => now(),
+            'community_id' => $senamCommunity?->id,
         ]);
 
         News::create([
@@ -450,6 +473,7 @@ class DatabaseSeeder extends Seeder
             'views' => 900,
             'image' => 'https://images.unsplash.com/photo-1514525253440-b393452e8d26?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
             'published_at' => now()->subHours(5),
+            'community_id' => $gamelanCommunity?->id,
         ]);
 
         News::create([
@@ -461,6 +485,7 @@ class DatabaseSeeder extends Seeder
             'views' => 750,
             'image' => 'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
             'published_at' => now()->subDays(4),
+            'community_id' => $umkmCommunity?->id,
         ]);
 
         // SEED ADMIN USERS

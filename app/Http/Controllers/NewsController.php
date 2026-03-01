@@ -12,13 +12,16 @@ class NewsController extends Controller
         $search = $request->get('search');
         $category = $request->get('category', 'ALL');
 
-        $query = News::query()->where('is_published', true);
+        $query = News::query()->where('is_published', true)->with('community');
 
         if ($search) {
             $query->where(function($q) use ($search) {
                 $q->where('title', 'like', "%{$search}%")
                   ->orWhere('content', 'like', "%{$search}%")
-                  ->orWhere('author', 'like', "%{$search}%");
+                  ->orWhere('author', 'like', "%{$search}%")
+                  ->orWhereHas('community', function($cq) use ($search) {
+                      $cq->where('name', 'like', "%{$search}%");
+                  });
             });
         }
 
@@ -54,11 +57,14 @@ class NewsController extends Controller
             abort(404);
         }
         
+        $news->load('community');
+
         // Increment views
         $news->increment('views');
 
         // Related news
         $relatedNews = News::where('is_published', true)
+                           ->with('community')
                            ->where('category', $news->category)
                            ->where('id', '!=', $news->id)
                            ->take(3)

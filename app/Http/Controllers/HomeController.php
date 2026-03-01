@@ -11,10 +11,19 @@ class HomeController extends Controller
 {
     public function index()
     {
-        $featuredCommunities = Community::take(3)->get();
-        $latestActivities = Activity::latest()->take(3)->get();
-        $latestNews = News::latest()->take(3)->get();
+        // Popular communities (mock logic: latest for now, ideally by member count)
+        $popularCommunities = Community::withCount('users')->latest()->take(8)->get();
         
-        return view('home', compact('featuredCommunities', 'latestActivities', 'latestNews'));
+        // Upcoming activities
+        $upcomingActivities = Activity::with('community')
+            ->where('date', '>=', now()->toDateString())
+            ->orderBy('date')
+            ->take(3)
+            ->get();
+            
+        // Keep latest news for compatibility if needed, or remove if not in Next.js design
+        // Next.js design doesn't show news on landing page, so we can omit or keep as extra
+        
+        return view('home', compact('popularCommunities', 'upcomingActivities'));
     }
 }

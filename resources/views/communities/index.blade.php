@@ -8,25 +8,33 @@
             <p class="text-gray-600 text-lg max-w-2xl mx-auto">Temukan komunitas yang sesuai dengan minat dan bakat Anda di Kalurahan Trimulyo. Mari berkarya bersama!</p>
         </div>
         
-        <!-- Search/Filter Placeholder -->
-        <div class="bg-white p-4 rounded-xl shadow-sm mb-10 max-w-4xl mx-auto flex flex-col md:flex-row gap-4">
-            <input type="text" placeholder="Cari nama komunitas..." class="flex-grow border border-gray-200 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-verdigris-500">
-            <select class="border border-gray-200 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-verdigris-500 text-gray-600 bg-white">
+        <!-- Search/Filter -->
+        <form action="{{ route('communities.index') }}" method="GET" class="bg-white p-4 rounded-xl shadow-sm mb-10 max-w-4xl mx-auto flex flex-col md:flex-row gap-4">
+            <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama komunitas..." class="flex-grow border border-gray-200 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-verdigris-500">
+            <select name="category" class="border border-gray-200 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-verdigris-500 text-gray-600 bg-white">
                 <option value="">Semua Kategori</option>
-                <option value="Olahraga">Olahraga</option>
-                <option value="Seni">Seni & Budaya</option>
-                <option value="UMKM">UMKM</option>
-                <option value="Lingkungan">Lingkungan</option>
+                <option value="Olahraga" {{ request('category') == 'Olahraga' ? 'selected' : '' }}>Olahraga</option>
+                <option value="Seni" {{ request('category') == 'Seni' ? 'selected' : '' }}>Seni & Budaya</option>
+                <option value="UMKM" {{ request('category') == 'UMKM' ? 'selected' : '' }}>UMKM</option>
+                <option value="Lingkungan" {{ request('category') == 'Lingkungan' ? 'selected' : '' }}>Lingkungan</option>
+                <option value="PERTANIAN" {{ request('category') == 'PERTANIAN' ? 'selected' : '' }}>Pertanian</option>
+                <option value="DIGITAL" {{ request('category') == 'DIGITAL' ? 'selected' : '' }}>Digital</option>
+                <option value="PEMUDA" {{ request('category') == 'PEMUDA' ? 'selected' : '' }}>Pemuda</option>
+                <option value="RELIGI" {{ request('category') == 'RELIGI' ? 'selected' : '' }}>Religi</option>
             </select>
-            <button class="bg-verdigris-500 text-white px-8 py-3 rounded-lg font-bold hover:bg-verdigris-600 transition">Cari</button>
-        </div>
+            <button type="submit" class="bg-verdigris-500 text-white px-8 py-3 rounded-lg font-bold hover:bg-verdigris-600 transition">Cari</button>
+        </form>
         
         <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
             @forelse($communities as $community)
             <div class="bg-white rounded-xl shadow-sm overflow-hidden hover:shadow-xl transition duration-300 border border-gray-100 flex flex-col h-full">
                 <div class="h-48 bg-gray-100 flex items-center justify-center relative overflow-hidden group">
                     @if($community->image)
-                        <img src="{{ $community->image }}" alt="{{ $community->name }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                        @if(filter_var($community->image, FILTER_VALIDATE_URL))
+                            <img src="{{ $community->image }}" alt="{{ $community->name }}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                        @else
+                            <img src="{{ asset('storage/' . $community->image) }}" alt="{{ $community->name }}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                        @endif
                     @else
                         <div class="w-full h-full bg-gradient-to-tr from-charcoal-blue-100 to-charcoal-blue-200 flex items-center justify-center">
                             <span class="text-charcoal-blue-300 text-4xl font-bold">{{ substr($community->name, 0, 1) }}</span>
@@ -38,7 +46,7 @@
                 </div>
                 <div class="p-6 flex-grow flex flex-col">
                     <h3 class="text-xl font-bold text-charcoal-blue-500 mb-3">{{ $community->name }}</h3>
-                    <p class="text-gray-600 mb-6 line-clamp-3 text-sm leading-relaxed flex-grow">{{ $community->description }}</p>
+                    <p class="text-gray-600 mb-6 line-clamp-3 text-sm leading-relaxed flex-grow">{{ Str::limit(strip_tags($community->description), 180) }}</p>
                     <div class="mt-auto">
                         <a href="{{ route('communities.show', $community) }}" class="block w-full text-center bg-verdigris-50 text-verdigris-700 font-bold py-3 rounded-lg hover:bg-verdigris-500 hover:text-white transition duration-300">Lihat Profil Lengkap</a>
                     </div>
@@ -57,6 +65,10 @@
                 </div>
             </div>
             @endforelse
+        </div>
+
+        <div class="mt-12">
+            {{ $communities->links() }}
         </div>
     </div>
 </div>

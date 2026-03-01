@@ -3,11 +3,45 @@
         News Management
     </x-slot>
 
-    <div class="mb-6 flex justify-between items-center">
+    <div class="mb-6 flex flex-col sm:flex-row justify-between items-center gap-4">
         <h3 class="text-lg font-medium text-charcoal-blue-800">News List</h3>
         <a href="{{ route('admin.news.create') }}" class="bg-verdigris-600 text-white px-4 py-2 rounded-md hover:bg-verdigris-700 transition duration-150 ease-in-out">
             Add New Article
         </a>
+    </div>
+
+    <!-- Filter Form -->
+    <div class="bg-white rounded-lg shadow p-6 mb-6">
+        <form action="{{ route('admin.news.index') }}" method="GET" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <!-- Category Filter -->
+            <div>
+                <label for="category" class="block text-sm font-medium text-gray-700 mb-1">Kategori</label>
+                <select name="category" id="category" class="w-full rounded-md border-gray-300 shadow-sm focus:border-verdigris-500 focus:ring focus:ring-verdigris-200 focus:ring-opacity-50">
+                    <option value="">Semua Kategori</option>
+                    @foreach($categories as $category)
+                        <option value="{{ $category }}" {{ request('category') == $category ? 'selected' : '' }}>
+                            {{ $category }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+
+            <!-- Search Input -->
+            <div>
+                <label for="search" class="block text-sm font-medium text-gray-700 mb-1">Pencarian</label>
+                <input type="text" name="search" id="search" value="{{ request('search') }}" placeholder="Judul atau konten..." class="w-full rounded-md border-gray-300 shadow-sm focus:border-verdigris-500 focus:ring focus:ring-verdigris-200 focus:ring-opacity-50">
+            </div>
+
+            <!-- Filter Actions -->
+            <div class="flex items-end gap-2">
+                <a href="{{ route('admin.news.index') }}" class="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50 transition duration-150 ease-in-out h-10 flex items-center">
+                    Reset
+                </a>
+                <button type="submit" class="bg-charcoal-blue-600 text-white px-4 py-2 rounded-md hover:bg-charcoal-blue-700 transition duration-150 ease-in-out h-10 flex items-center">
+                    Cari
+                </button>
+            </div>
+        </form>
     </div>
 
     @if(session('success'))

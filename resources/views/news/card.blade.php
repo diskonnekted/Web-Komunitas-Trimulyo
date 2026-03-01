@@ -1,7 +1,12 @@
 <div class="bg-white rounded-xl shadow-md overflow-hidden hover:shadow-lg transition group flex flex-col h-full">
     <div class="relative h-48 overflow-hidden">
-        <img src="{{ $news->image }}" alt="{{ $news->title }}" 
-             class="w-full h-full object-cover transform group-hover:scale-110 transition duration-500">
+        @if(filter_var($news->image, FILTER_VALIDATE_URL))
+            <img src="{{ $news->image }}" alt="{{ $news->title }}" 
+                 class="w-full h-full object-cover transform group-hover:scale-110 transition duration-500">
+        @else
+            <img src="{{ asset('storage/' . $news->image) }}" alt="{{ $news->title }}" 
+                 class="w-full h-full object-cover transform group-hover:scale-110 transition duration-500">
+        @endif
         <div class="absolute top-4 left-4">
             <span class="px-3 py-1 rounded-full text-xs font-semibold {{ $categoryColors[$news->category] ?? 'bg-gray-100 text-gray-800' }}">
                 {{ str_replace('_', ' ', $news->category) }}
@@ -27,7 +32,15 @@
                 <svg class="w-4 h-4 mr-1 text-charcoal-blue-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
                 </svg>
-                <span class="truncate max-w-[100px]">{{ $news->author }}</span>
+                <span class="truncate max-w-[150px]">
+                    @if($news->community)
+                        <a href="{{ route('communities.show', $news->community) }}" class="hover:text-verdigris-500 hover:underline">
+                            {{ $news->community->name }}
+                        </a>
+                    @else
+                        {{ $news->author }}
+                    @endif
+                </span>
             </div>
             
             <a href="{{ route('news.show', $news) }}" class="text-verdigris-500 font-semibold text-sm hover:text-verdigris-600 flex items-center">

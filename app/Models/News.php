@@ -17,6 +17,11 @@ class News extends Model
         'is_published' => 'boolean',
     ];
 
+    public function community()
+    {
+        return $this->belongsTo(Community::class);
+    }
+
     public function getRouteKeyName()
     {
         return 'slug';

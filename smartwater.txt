@@ -1,0 +1,133 @@
+# Silabus Kursus: Smart Irrigation System (2 Hari / 8 Jam)
+
+**Target Peserta:** Pemula (Belum bisa coding tidak masalah).
+**Goal:** Peserta pulang membawa alat penyiram tanaman yang bisa dikendalikan lewat HP dan otomatis menyiram saat tanah kering.
+
+---
+
+## **Sesi 1: Pengenalan & Anatomi Sistem (2 Jam)**
+
+* **Logika Dasar:** Bagaimana mengubah "Tanah Kering" menjadi "Perintah Nyalakan Pompa".
+* **Hardware Utama:**
+1. **Otak:** ESP32 (Mengapa ESP32? Karena ada WiFi & Bluetooth).
+2. **Indera (Sensor):** Perbedaan Sensor *Resistive* (Cepat karat/rusak) vs **Capacitive Soil Moisture** (Tahan lama/Anti karat). *Kita akan pakai yang Capacitive.*
+3. **Otot (Aktuator):** Relay 1 Channel & Pompa Air Mini (Submersible).
+4. **Power:** Memahami tegangan 5V (USB) vs 12V (Pompa).
+
+
+
+## **Sesi 2: Merakit Hardware (Wiring) (2 Jam)**
+
+* **Praktik:** Merangkai kabel pada Breadboard (tanpa solder dulu).
+* **Skema:**
+* Sensor Capacitive -> Pin Analog (VP/VN) ESP32.
+* Relay IN -> Pin Digital (D5) ESP32.
+* Pompa -> Terhubung ke COM dan NO pada Relay.
+
+
+* **Safety First:** Cara aman bermain dengan listrik dan air.
+
+## **Sesi 3: Coding & Kalibrasi Sensor (2 Jam)**
+
+* **Instalasi:** Arduino IDE & Library ESP32.
+* **Kalibrasi (PENTING):**
+* Mencelup sensor ke air (Nilai Basah).
+* Meletakkan sensor di udara (Nilai Kering).
+* Menentukan "Threshold" (Ambang Batas) pemicu siraman.
+
+
+* **Logika Coding:** *IF Soil < 30% THEN Pump ON.*
+
+## **Sesi 4: IoT Dashboard & Integrasi HP (2 Jam)**
+
+* **Platform:** Menggunakan **Blynk IoT** (Paling mudah untuk visualisasi) atau **Telegram Bot** (Untuk notifikasi sederhana).
+* **Fitur Dashboard:**
+* Indikator Kelembaban Tanah (Gauge).
+* Tombol Manual (Override): Menyiram paksa meski tanah masih basah.
+* Grafik Riwayat Penyiraman.
+
+
+* **Uji Coba Lapangan:** Simulasi tanah kering dan basah.
+
+---
+
+# Materi Handout (Ringkasan Teknis)
+
+Berikut adalah potongan materi inti yang bisa dicetak untuk peserta.
+
+### **1. Skema Kabel (Wiring Diagram)**
+
+| Komponen | Pin Komponen | Pin di ESP32 | Keterangan |
+| --- | --- | --- | --- |
+| **Sensor Tanah** | VCC | 3.3V / 5V | Power Sensor |
+|  | GND | GND | Ground |
+|  | AOUT (Analog) | GPIO 34 / 35 | Baca Data |
+| **Relay** | VCC | 5V (VIN) | Power Relay |
+|  | GND | GND | Ground |
+|  | IN | GPIO 26 | Kontrol Sinyal |
+| **Pompa** | Positif (+) | NO (Relay) | Saklar |
+|  | Negatif (-) | GND Baterai | Power Pompa |
+
+*> **Catatan:** Pin COM pada Relay dihubungkan ke Positif (+) Baterai/Adaptor 12V.*
+
+### **2. Logika Program (Coding)**
+
+Ini adalah logika dasar untuk **Otomatisasi + Histeresis** (Agar pompa tidak cetak-cetek nyala-mati cepat saat nilai galau di ambang batas).
+
+```cpp
+// Konfigurasi Pin
+const int sensorPin = 34; 
+const int relayPin = 26;
+
+// Variabel Kalibrasi (Harus dicari saat praktek)
+const int dryValue = 3500; // Nilai saat di udara
+const int wetValue = 1500; // Nilai saat di air
+
+void loop() {
+  // 1. Baca Sensor
+  int rawValue = analogRead(sensorPin);
+  
+  // 2. Ubah ke Persen (Mapping)
+  // Semakin kecil nilai raw, semakin basah (kapasitif)
+  int soilPercent = map(rawValue, dryValue, wetValue, 0, 100);
+  
+  // Batasi agar tidak minus atau lebih dari 100
+  soilPercent = constrain(soilPercent, 0, 100);
+
+  // 3. Logika Penyiraman (Histeresis)
+  // Jika tanah sangat kering (< 30%), nyalakan pompa
+  if (soilPercent < 30) {
+    digitalWrite(relayPin, LOW); // Relay Aktif (Low Trigger)
+    Serial.println("Pompa MENYALA - Menyiram...");
+  } 
+  // Jika tanah sudah cukup basah (> 60%), matikan pompa
+  // Kita beri jarak 30% - 60% agar pompa tidak on-off terus menerus
+  else if (soilPercent > 60) {
+    digitalWrite(relayPin, HIGH); // Relay Mati
+    Serial.println("Pompa MATI - Tanah Basah");
+  }
+  
+  delay(1000);
+}
+
+```
+
+### **3. Tips Masalah Umum (Troubleshooting)**
+
+1. **Sensor Cepat Rusak:** Pastikan Anda menggunakan sensor jenis *Capacitive* (biasanya warna hitam), bukan *Resistive* (biasanya warna perak/garpu biasa) yang mudah korosi karena elektrolisis.
+2. **Pompa Tidak Kuat:** Jika menggunakan selang panjang, pompa akuarium kecil tidak akan kuat. Gunakan pompa diafragma 12V untuk tekanan lebih tinggi.
+3. **Pembacaan Tidak Stabil:** Kabel sensor yang terlalu panjang bisa terkena interferensi. Gunakan kabel *shielded* atau tambahkan kapasitor.
+
+---
+
+### **Alat & Bahan Peserta (Kit Pelatihan)**
+
+Untuk 1 peserta/kelompok, siapkan:
+
+1. ESP32 Development Board (x1).
+2. Capacitive Soil Moisture Sensor v1.2 (x1).
+3. Relay Module 1 Channel 5V (x1).
+4. Pompa Mini Celup 5V/12V + Selang 50cm (x1).
+5. Kabel Jumper (Male-Female, Female-Female).
+6. Wadah tanaman kecil + Tanah.
+

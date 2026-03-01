@@ -12,7 +12,7 @@ class ActivityController extends Controller
         $search = $request->get('search');
         $category = $request->get('category', 'ALL');
 
-        $query = Activity::query();
+        $query = Activity::query()->with('community');
 
         if ($search) {
             $query->where(function($q) use ($search) {
@@ -30,8 +30,8 @@ class ActivityController extends Controller
         }
 
         // Clone query for both lists to apply same filters
-        $upcoming = (clone $query)->where('date', '>=', now())->orderBy('date', 'asc')->get();
-        $completed = (clone $query)->where('date', '<', now())->orderBy('date', 'desc')->get();
+        $upcoming = (clone $query)->where('date', '>=', now())->orderBy('date', 'asc')->paginate(6, ['*'], 'upcoming_page')->withQueryString();
+        $completed = (clone $query)->where('date', '<', now())->orderBy('date', 'desc')->paginate(6, ['*'], 'completed_page')->withQueryString();
 
         $categories = [
             ['value' => 'ALL', 'label' => 'Semua Kategori'],
@@ -54,6 +54,7 @@ class ActivityController extends Controller
 
     public function show(Activity $activity)
     {
+        $activity->load(['community', 'galleries']);
         return view('activities.show', compact('activity'));
     }
 }

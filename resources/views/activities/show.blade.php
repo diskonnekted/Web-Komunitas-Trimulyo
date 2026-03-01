@@ -3,24 +3,23 @@
 @section('content')
 <div class="min-h-screen bg-charcoal-blue-50 py-12">
     <div class="container mx-auto px-4">
-        <div class="mb-6">
-            <a href="{{ route('activities.index') }}" class="text-charcoal-blue-400 hover:text-verdigris-500 transition flex items-center">
-                <svg class="w-5 h-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
-                </svg>
-                Kembali ke Daftar Kegiatan
-            </a>
-        </div>
-
         <div class="bg-white rounded-2xl shadow-xl overflow-hidden">
             <div class="relative h-64 md:h-96">
-                <img src="{{ $activity->image }}" alt="{{ $activity->title }}" class="w-full h-full object-cover">
+                <img src="{{ $activity->featured_image }}" alt="{{ $activity->title }}" class="w-full h-full object-cover">
                 <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+                <div class="absolute top-4 left-4">
+                    <a href="{{ route('activities.index') }}" class="inline-flex items-center bg-white/80 text-charcoal-blue-800 hover:bg-white px-3 py-1.5 rounded-full text-sm font-semibold shadow-md backdrop-blur-sm transition">
+                        <svg class="w-5 h-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                        </svg>
+                        Kembali ke Daftar Kegiatan
+                    </a>
+                </div>
                 <div class="absolute bottom-0 left-0 p-8 text-white">
                     <span class="bg-verdigris-500 text-white px-4 py-1 rounded-full text-sm font-bold mb-3 inline-block">
                         {{ str_replace('_', ' ', $activity->category) }}
                     </span>
-                    <h1 class="text-3xl md:text-5xl font-bold mb-2">{{ $activity->title }}</h1>
+                    <h1 class="text-3xl md:text-5xl font-bold mb-2" style="color: var(--color-tuscan-sun-50, #fefae0);">{{ $activity->title }}</h1>
                     <div class="flex items-center space-x-4 text-white/90">
                         <div class="flex items-center">
                             <svg class="w-5 h-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -37,14 +36,80 @@
                         </div>
                     </div>
                 </div>
+                
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 p-8">
-                <div class="lg:col-span-2">
-                    <h2 class="text-2xl font-bold text-charcoal-blue-500 mb-4">Deskripsi Kegiatan</h2>
-                    <div class="prose max-w-none text-charcoal-blue-400">
-                        <p class="whitespace-pre-line">{{ $activity->description }}</p>
+                <div class="lg:col-span-2 space-y-6">
+                    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                        <h2 class="text-2xl font-bold text-charcoal-blue-600 mb-3">Deskripsi Kegiatan</h2>
+                        <div class="prose max-w-none text-charcoal-blue-600 prose-headings:text-charcoal-blue-700 prose-strong:text-charcoal-blue-700">
+                            {!! $activity->description !!}
+                        </div>
                     </div>
+
+                    @if($activity->output_description)
+                        <div class="rounded-2xl shadow-sm border border-tuscan-sun-200 bg-tuscan-sun-50 p-6">
+                            <h2 class="text-2xl font-bold text-charcoal-blue-600 mb-3">Output Kegiatan</h2>
+                            <div class="prose max-w-none text-charcoal-blue-600">
+                                <p class="whitespace-pre-line">{{ $activity->output_description }}</p>
+                            </div>
+                        </div>
+                    @endif
+
+                    @if($activity->participants)
+                        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 border-l-4 border-verdigris-400">
+                            <h2 class="text-2xl font-bold text-charcoal-blue-600 mb-3">Peserta</h2>
+                            @php
+                                $participants = preg_split("/\r\n|\n|\r/", trim($activity->participants));
+                            @endphp
+                            <ul class="space-y-1 text-charcoal-blue-500">
+                                @foreach($participants as $p)
+                                    @if(trim($p) !== '')
+                                        <li class="flex items-start gap-2 text-sm">
+                                            <span class="mt-1 inline-block w-1.5 h-1.5 rounded-full bg-verdigris-500"></span>
+                                            <span class="whitespace-pre-line">{{ trim($p) }}</span>
+                                        </li>
+                                    @endif
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
+
+                    @if($activity->committee)
+                        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 border-l-4 border-charcoal-blue-400">
+                            <h2 class="text-2xl font-bold text-charcoal-blue-600 mb-3">Panitia</h2>
+                            @php
+                                $committees = preg_split("/\r\n|\n|\r/", trim($activity->committee));
+                            @endphp
+                            <ul class="space-y-1 text-charcoal-blue-500">
+                                @foreach($committees as $c)
+                                    @if(trim($c) !== '')
+                                        <li class="flex items-start gap-2 text-sm">
+                                            <span class="mt-1 inline-block w-1.5 h-1.5 rounded-full bg-charcoal-blue-500"></span>
+                                            <span class="whitespace-pre-line">{{ trim($c) }}</span>
+                                        </li>
+                                    @endif
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
+
+                    @if($activity->galleries->count() > 0)
+                        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                            <h2 class="text-2xl font-bold text-charcoal-blue-600 mb-4">Galeri Kegiatan</h2>
+                            <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+                                @foreach($activity->galleries as $gallery)
+                                    @php $url = $gallery->url; @endphp
+                                    @if($url)
+                                        <div class="relative aspect-square rounded-xl overflow-hidden shadow-sm hover:shadow-md transition group">
+                                            <img src="{{ $url }}" alt="{{ $gallery->caption ?? 'Dokumentasi Kegiatan' }}" class="w-full h-full object-cover group-hover:scale-110 transition duration-500">
+                                        </div>
+                                    @endif
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
                 </div>
 
                 <div class="space-y-6">
@@ -57,13 +122,114 @@
                                 </svg>
                             </div>
                             <div>
-                                <p class="font-bold text-charcoal-blue-600">{{ $activity->organizer ?? ($activity->community->name ?? 'Pemerintah Kalurahan') }}</p>
                                 @if($activity->community)
-                                    <a href="{{ route('communities.show', $activity->community) }}" class="text-sm text-verdigris-500 hover:underline">Lihat Profil Komunitas</a>
+                                    <a href="{{ route('communities.show', $activity->community) }}" class="font-bold text-verdigris-600 hover:text-verdigris-700 hover:underline block text-lg">
+                                        {{ $activity->community->name }}
+                                    </a>
+                                    <span class="text-sm text-charcoal-blue-400">Penyelenggara Utama</span>
+                                @else
+                                    <p class="font-bold text-charcoal-blue-600 text-lg">{{ $activity->organizer ?? 'Pemerintah Kalurahan' }}</p>
+                                    <span class="text-sm text-charcoal-blue-400">Penyelenggara</span>
                                 @endif
                             </div>
                         </div>
                     </div>
+
+                    <div class="bg-white p-6 rounded-xl border border-gray-100">
+                        <h3 class="text-lg font-bold text-charcoal-blue-600 mb-4">Pendaftaran Peserta</h3>
+                        @if (session('success'))
+                            <div class="mb-3 text-sm p-3 rounded-md bg-verdigris-50 text-verdigris-700 border border-verdigris-200">
+                                {{ session('success') }}
+                            </div>
+                        @endif
+                        @if (session('error'))
+                            <div class="mb-3 text-sm p-3 rounded-md bg-red-50 text-red-700 border border-red-200">
+                                {{ session('error') }}
+                            </div>
+                        @endif
+                        @auth
+                            <form action="{{ route('activities.register', $activity) }}" method="POST" class="mb-2">
+                                @csrf
+                                <button type="submit" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-verdigris-600 text-white hover:bg-verdigris-700 transition">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path d="M8 9a3 3 0 106 0 3 3 0 00-6 0z" /><path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.523 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.065 7-9.542 7S1.732 14.057.458 10z" clip-rule="evenodd" /></svg>
+                                    Daftar Kegiatan
+                                </button>
+                            </form>
+                            <p class="text-xs text-gray-500">Anda login sebagai anggota. Klik tombol untuk mendaftar.</p>
+                        @endauth
+                        @guest
+                            <a href="{{ route('login') }}?redirect_to={{ urlencode(request()->fullUrl()) }}" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-verdigris-50 text-verdigris-700 border border-verdigris-200 hover:bg-verdigris-100 transition">
+                                Masuk untuk mendaftar
+                            </a>
+                            <p class="text-xs text-gray-500 mt-2">
+                                Belum punya akun? <a class="text-verdigris-700 hover:underline" href="{{ route('register') }}">Daftar sebagai anggota komunitas</a>.
+                            </p>
+                        @endguest
+                    </div>
+
+                    @if($activity->speaker_name || $activity->speaker_institution || $activity->speaker_expertise)
+                    <div class="bg-white p-6 rounded-xl border border-gray-100">
+                        <h3 class="text-lg font-bold text-charcoal-blue-600 mb-4">Narasumber</h3>
+                        <div class="grid grid-cols-1 gap-2 text-charcoal-blue-700">
+                            <div>
+                                <p class="text-xs uppercase tracking-wide text-charcoal-blue-400 font-semibold">Nama</p>
+                                <p class="font-bold">{{ $activity->speaker_name ?? '-' }}</p>
+                            </div>
+                            <div>
+                                <p class="text-xs uppercase tracking-wide text-charcoal-blue-400 font-semibold">Institusi</p>
+                                <p class="font-bold">{{ $activity->speaker_institution ?? '-' }}</p>
+                            </div>
+                            <div>
+                                <p class="text-xs uppercase tracking-wide text-charcoal-blue-400 font-semibold">Kompetensi</p>
+                                <p class="font-bold">{{ $activity->speaker_expertise ?? '-' }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    @endif
+
+                    @if($activity->participant_rules || $activity->required_equipment)
+                    <div class="rounded-2xl border border-gray-100 overflow-hidden shadow-sm bg-white">
+                        <div class="px-6 py-4 bg-gradient-to-r from-verdigris-600 to-verdigris-500 text-white">
+                            <div class="flex items-center gap-2">
+                                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 12l2 2 4-4M12 22a10 10 0 100-20 10 10 0 000 20z"/></svg>
+                                <h3 class="text-lg font-bold">Aturan untuk Peserta</h3>
+                            </div>
+                        </div>
+                        <div class="p-6 space-y-4 text-charcoal-blue-700">
+                            @if($activity->participant_rules)
+                                @php $rules = preg_split("/\r\n|\n|\r/", trim($activity->participant_rules)); @endphp
+                                <ul class="space-y-2">
+                                    @foreach($rules as $rule)
+                                        @if(trim($rule) !== '')
+                                            <li class="flex items-start gap-3">
+                                                <span class="mt-0.5 inline-flex h-5 w-5 rounded-full bg-verdigris-100 text-verdigris-700 items-center justify-center">
+                                                    <svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M16.707 5.293a1 1 0 00-1.414 0L8 12.586 4.707 9.293a1 1 0 10-1.414 1.414l4 4a1 1 0 001.414 0l8-8a1 1 0 000-1.414z"/></svg>
+                                                </span>
+                                                <span class="text-sm">{{ trim($rule) }}</span>
+                                            </li>
+                                        @endif
+                                    @endforeach
+                                </ul>
+                            @endif
+                            @if($activity->required_equipment)
+                                @php $equip = preg_split("/\r\n|\n|\r/", trim($activity->required_equipment)); @endphp
+                                <div class="pt-4 border-t border-gray-100">
+                                    <h4 class="text-sm font-semibold text-charcoal-blue-600 mb-2">Peralatan yang Harus Dibawa</h4>
+                                    <div class="flex flex-wrap gap-2">
+                                        @foreach($equip as $item)
+                                            @if(trim($item) !== '')
+                                                <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-charcoal-blue-50 text-charcoal-blue-700 text-xs border border-charcoal-blue-100">
+                                                    <svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M17.898 6.382l-4.28-4.28a1 1 0 00-1.415 0l-1.22 1.22a1 1 0 000 1.414l.707.707-7.07 7.07a2 2 0 00-.586 1.414V16a2 2 0 002 2h2.073a2 2 0 001.414-.586l7.07-7.07.707.707a1 1 0 001.415 0l1.22-1.22a1 1 0 000-1.415z"/></svg>
+                                                    <span>{{ trim($item) }}</span>
+                                                </span>
+                                            @endif
+                                        @endforeach
+                                    </div>
+                                </div>
+                            @endif
+                        </div>
+                    </div>
+                    @endif
 
                     <div class="bg-charcoal-blue-50 p-6 rounded-xl">
                         <h3 class="text-lg font-bold text-charcoal-blue-500 mb-4">Bagikan</h3>

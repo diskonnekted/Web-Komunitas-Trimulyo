@@ -8,30 +8,59 @@ use App\Models\Community;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules;
+use Illuminate\Support\Facades\Storage;
 
 class MemberController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
         $user = auth()->user();
+        $query = User::with('community');
 
-        if ($user->isSuperAdmin()) {
-            // Super Admin sees all users, or maybe just 'user' role?
-            // Let's show all users but maybe filter/indicate role
-            $members = User::with('community')->latest()->paginate(10);
-        } else {
-            // Community Admin sees only users in their community
-            // And typically only 'user' role, or maybe other admins too?
-            // Let's restrict to users in the same community.
-            $members = User::where('community_id', $user->community_id)
-                ->latest()
-                ->paginate(10);
+        if (!$user->isSuperAdmin()) {
+            $query->where('community_id', $user->community_id);
         }
 
-        return view('admin.members.index', compact('members'));
+        // Filter by Community (Super Admin only)
+        if ($request->filled('community_id') && $user->isSuperAdmin()) {
+            $query->where('community_id', $request->community_id);
+        }
+
+        // Filter by Role/Type
+        if ($request->filled('role')) {
+            $role = $request->role;
+            if ($role === 'admin_komunitas') {
+                $query->where('role', 'community_admin');
+            } elseif ($role === 'anggota') {
+                $query->where('role', 'user');
+            } elseif ($role === 'pengurus_komunitas') {
+                // Assuming Pengurus are community_admins with a position
+                $query->where('role', 'community_admin')->whereNotNull('position');
+            } elseif ($role === 'super_admin') {
+                $query->where('role', 'super_admin');
+            }
+        }
+
+        // Search
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                  ->orWhere('email', 'like', "%{$search}%");
+            });
+        }
+
+        $members = $query->latest()->paginate(10)->withQueryString();
+        
+        $communities = [];
+        if ($user->isSuperAdmin()) {
+            $communities = Community::all();
+        }
+
+        return view('admin.members.index', compact('members', 'communities'));
     }
 
     /**
@@ -129,6 +158,7 @@ class MemberController extends Controller
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:users,email,'.$member->id],
             'role' => ['required', 'string', 'in:user,community_admin,super_admin'],
             'community_id' => $user->isSuperAdmin() ? 'nullable|exists:communities,id' : 'nullable',
+            'avatar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);
 
         $data = $request->except(['password', 'password_confirmation']);
@@ -145,6 +175,14 @@ class MemberController extends Controller
             if ($data['role'] === 'super_admin') {
                 $data['role'] = $member->role; // Cannot promote to super_admin
             }
+        }
+
+        if ($request->hasFile('avatar')) {
+            if ($member->avatar && Storage::disk('public')->exists($member->avatar)) {
+                Storage::disk('public')->delete($member->avatar);
+            }
+            $path = $request->file('avatar')->store('avatars', 'public');
+            $data['avatar'] = $path;
         }
 
         $member->update($data);

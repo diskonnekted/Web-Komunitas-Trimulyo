@@ -1,6 +1,6 @@
 <div class="bg-white rounded-xl shadow-md overflow-hidden hover:shadow-lg transition group flex flex-col h-full">
     <div class="relative h-48 overflow-hidden">
-        <img src="{{ $activity->image }}" alt="{{ $activity->title }}" 
+        <img src="{{ $activity->featured_image }}" alt="{{ $activity->title }}" 
              class="w-full h-full object-cover transform group-hover:scale-110 transition duration-500">
         <div class="absolute top-4 left-4">
             <span class="px-3 py-1 rounded-full text-xs font-semibold {{ $categoryColors[$activity->category] ?? 'bg-gray-100 text-gray-800' }}">
@@ -19,7 +19,7 @@
             {{ $activity->title }}
         </h3>
         <p class="text-charcoal-blue-400 mb-4 line-clamp-2 text-sm flex-grow">
-            {{ $activity->description }}
+            {{ \Illuminate\Support\Str::limit(strip_tags($activity->description), 150) }}
         </p>
         
         <div class="mt-auto pt-4 border-t border-charcoal-blue-100">
@@ -27,7 +27,15 @@
                 <svg class="w-4 h-4 mr-2 text-charcoal-blue-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
                 </svg>
-                <span class="truncate">{{ $activity->organizer ?? ($activity->community->name ?? 'Pemerintah Kalurahan') }}</span>
+                <span class="truncate">
+                    @if($activity->community)
+                        <a href="{{ route('communities.show', $activity->community) }}" class="hover:text-verdigris-500 hover:underline">
+                            {{ $activity->community->name }}
+                        </a>
+                    @else
+                        {{ $activity->organizer ?? 'Pemerintah Kalurahan' }}
+                    @endif
+                </span>
             </div>
             
             <div class="flex items-center justify-between">
@@ -38,8 +46,11 @@
                     </svg>
                     <span class="truncate max-w-[120px]">{{ $activity->location }}</span>
                 </div>
-                <a href="{{ route('activities.show', $activity) }}" class="text-verdigris-500 font-semibold text-sm hover:text-verdigris-600">
-                    Lihat Detail &rarr;
+                <a href="{{ route('activities.show', $activity) }}" class="inline-flex items-center gap-2 px-3 py-2 rounded-md bg-verdigris-600 text-white text-sm font-semibold hover:bg-verdigris-700 shadow-sm transition">
+                    <span>Lihat Detail</span>
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M13.172 12l-4.95-4.95 1.414-1.414L16 12l-6.364 6.364-1.414-1.414z"/>
+                    </svg>
                 </a>
             </div>
         </div>

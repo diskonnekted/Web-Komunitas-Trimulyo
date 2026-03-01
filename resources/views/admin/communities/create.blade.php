@@ -22,7 +22,14 @@
 
                 <div class="mb-4">
                     <label for="category" class="block text-sm font-medium text-gray-700 mb-1">Category</label>
-                    <input type="text" name="category" id="category" value="{{ old('category') }}" class="w-full rounded-md border-gray-300 shadow-sm focus:border-verdigris-500 focus:ring focus:ring-verdigris-200 focus:ring-opacity-50" required>
+                    <select name="category" id="category" class="w-full rounded-md border-gray-300 shadow-sm focus:border-verdigris-500 focus:ring focus:ring-verdigris-200 focus:ring-opacity-50" required>
+                        @php
+                            $categories = $categories ?? ['PERTANIAN','PETERNAKAN','PERIKANAN','LINGKUNGAN','EKONOMI','DIGITAL','KEPEMUDAAN','OLAHRAGA','BUDAYA','SENI','KULINER','KESEHATAN','SOSIAL','KEAGAMAAN','HOBI','TEKNOLOGI','LAINNYA'];
+                        @endphp
+                        @foreach($categories as $cat)
+                            <option value="{{ $cat }}" {{ old('category') === $cat ? 'selected' : '' }}>{{ str_replace('_',' ', $cat) }}</option>
+                        @endforeach
+                    </select>
                     @error('category')
                         <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
                     @enderror

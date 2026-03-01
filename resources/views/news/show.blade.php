@@ -17,7 +17,11 @@
             <div class="lg:col-span-2">
                 <div class="bg-white rounded-2xl shadow-xl overflow-hidden mb-8">
                     <div class="relative h-64 md:h-96">
-                        <img src="{{ $news->image }}" alt="{{ $news->title }}" class="w-full h-full object-cover">
+                        @if(filter_var($news->image, FILTER_VALIDATE_URL))
+                            <img src="{{ $news->image }}" alt="{{ $news->title }}" class="w-full h-full object-cover">
+                        @else
+                            <img src="{{ asset('storage/' . $news->image) }}" alt="{{ $news->title }}" class="w-full h-full object-cover">
+                        @endif
                         <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
                         <div class="absolute bottom-0 left-0 p-8 text-white w-full">
                             <span class="bg-verdigris-500 text-white px-4 py-1 rounded-full text-sm font-bold mb-3 inline-block">
@@ -29,7 +33,13 @@
                                     <svg class="w-5 h-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
                                     </svg>
-                                    {{ $news->author }}
+                                    @if($news->community)
+                                        <a href="{{ route('communities.show', $news->community) }}" class="hover:underline font-bold">
+                                            {{ $news->community->name }}
+                                        </a>
+                                    @else
+                                        {{ $news->author }}
+                                    @endif
                                 </div>
                                 <div class="flex items-center">
                                     <svg class="w-5 h-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -58,20 +68,37 @@
 
             <!-- Sidebar -->
             <div class="space-y-8">
-                <!-- Author Info -->
+                <!-- Author Info / Community Info -->
                 <div class="bg-white p-6 rounded-xl shadow-md">
-                    <h3 class="text-lg font-bold text-charcoal-blue-500 mb-4 border-b border-charcoal-blue-100 pb-2">Tentang Penulis</h3>
-                    <div class="flex items-center">
-                        <div class="bg-charcoal-blue-100 p-3 rounded-full mr-4">
-                            <svg class="w-8 h-8 text-charcoal-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
-                            </svg>
+                    @if($news->community)
+                        <h3 class="text-lg font-bold text-charcoal-blue-500 mb-4 border-b border-charcoal-blue-100 pb-2">Tentang Komunitas</h3>
+                        <div class="flex items-center">
+                            <div class="bg-verdigris-100 p-3 rounded-full mr-4">
+                                <svg class="w-8 h-8 text-verdigris-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <a href="{{ route('communities.show', $news->community) }}" class="font-bold text-charcoal-blue-600 hover:text-verdigris-500 hover:underline">
+                                    {{ $news->community->name }}
+                                </a>
+                                <p class="text-sm text-charcoal-blue-400">Penerbit Berita</p>
+                            </div>
                         </div>
-                        <div>
-                            <p class="font-bold text-charcoal-blue-600">{{ $news->author }}</p>
-                            <p class="text-sm text-charcoal-blue-400">Kontributor Website Kalurahan</p>
+                    @else
+                        <h3 class="text-lg font-bold text-charcoal-blue-500 mb-4 border-b border-charcoal-blue-100 pb-2">Tentang Penulis</h3>
+                        <div class="flex items-center">
+                            <div class="bg-charcoal-blue-100 p-3 rounded-full mr-4">
+                                <svg class="w-8 h-8 text-charcoal-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <p class="font-bold text-charcoal-blue-600">{{ $news->author }}</p>
+                                <p class="text-sm text-charcoal-blue-400">Kontributor Website Kalurahan</p>
+                            </div>
                         </div>
-                    </div>
+                    @endif
                 </div>
 
                 <!-- Related News -->
@@ -81,12 +108,21 @@
                     <div class="space-y-4">
                         @foreach($relatedNews as $related)
                         <a href="{{ route('news.show', $related) }}" class="flex items-start group">
-                            <img src="{{ $related->image }}" alt="{{ $related->title }}" class="w-20 h-20 object-cover rounded-lg mr-4 flex-shrink-0">
+                            @if(filter_var($related->image, FILTER_VALIDATE_URL))
+                                <img src="{{ $related->image }}" alt="{{ $related->title }}" class="w-20 h-20 object-cover rounded-lg mr-4 flex-shrink-0">
+                            @else
+                                <img src="{{ asset('storage/' . $related->image) }}" alt="{{ $related->title }}" class="w-20 h-20 object-cover rounded-lg mr-4 flex-shrink-0">
+                            @endif
                             <div>
                                 <h4 class="font-bold text-charcoal-blue-600 text-sm mb-1 group-hover:text-verdigris-500 transition line-clamp-2">
                                     {{ $related->title }}
                                 </h4>
-                                <span class="text-xs text-charcoal-blue-400">{{ $related->published_at->diffForHumans() }}</span>
+                                <span class="text-xs text-charcoal-blue-400">
+                                    {{ $related->published_at->diffForHumans() }}
+                                    @if($related->community)
+                                        • {{ $related->community->name }}
+                                    @endif
+                                </span>
                             </div>
                         </a>
                         @endforeach

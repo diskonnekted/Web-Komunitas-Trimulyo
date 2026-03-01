@@ -10,4 +10,9 @@ class Gallery extends Model
     use HasFactory;
 
     protected $guarded = [];
+
+    public function community()
+    {
+        return $this->belongsTo(Community::class);
+    }
 }

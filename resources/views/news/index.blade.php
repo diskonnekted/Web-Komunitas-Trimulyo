@@ -34,15 +34,18 @@ $categoryColors = [
                     </svg>
                 </div>
                 
-                <div>
+                <div class="relative">
                     <select name="category" onchange="this.form.submit()" 
-                        class="w-full px-4 py-2 border border-charcoal-blue-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-verdigris-500 text-charcoal-blue-600 bg-white">
+                        class="w-full pl-4 pr-12 py-2 border border-charcoal-blue-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-verdigris-500 text-charcoal-blue-600 bg-white appearance-none">
                         @foreach($categories as $cat)
                             <option value="{{ $cat['value'] }}" {{ $category == $cat['value'] ? 'selected' : '' }}>
                                 {{ $cat['label'] }}
                             </option>
                         @endforeach
                     </select>
+                    <svg class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-charcoal-blue-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                    </svg>
                 </div>
 
                 <div>

@@ -9,9 +9,31 @@
                 <h3 class="text-lg font-medium text-charcoal-blue-800">Member Details</h3>
             </div>
             
-            <form action="{{ route('admin.members.update', $member) }}" method="POST" class="p-6">
+            <form action="{{ route('admin.members.update', $member) }}" method="POST" enctype="multipart/form-data" class="p-6">
                 @csrf
                 @method('PUT')
+
+                <div class="mb-6">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Avatar</label>
+                    <div class="flex items-center gap-4">
+                        <div class="h-16 w-16 rounded-full bg-gradient-to-tr from-verdigris-500 to-tuscan-sun-400 p-0.5 shadow">
+                            <div class="h-full w-full rounded-full bg-white overflow-hidden flex items-center justify-center text-charcoal-blue-700 font-bold">
+                                @if($member->avatar_url)
+                                    <img src="{{ $member->avatar_url }}" alt="Avatar" class="h-full w-full object-cover">
+                                @else
+                                    <span class="text-lg">{{ substr($member->name, 0, 1) }}</span>
+                                @endif
+                            </div>
+                        </div>
+                        <div class="flex-1">
+                            <input type="file" name="avatar" accept="image/png,image/jpeg,image/jpg,image/webp" class="block w-full text-sm text-gray-700 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-verdigris-50 file:text-verdigris-700 hover:file:bg-verdigris-100">
+                            <p class="text-xs text-gray-500 mt-1">PNG, JPG, atau WEBP. Maks 2MB.</p>
+                            @error('avatar')
+                                <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
+                            @enderror
+                        </div>
+                    </div>
+                </div>
 
                 <div class="mb-4">
                     <label for="name" class="block text-sm font-medium text-gray-700 mb-1">Name</label>
