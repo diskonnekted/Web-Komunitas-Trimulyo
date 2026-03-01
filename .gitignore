@@ -25,3 +25,6 @@ Thumbs.db
 tmp/
 komphp.zip
 *.geojson
+*.zip
+ews longsor.txt
+smartwater.txt
